@@ -256,7 +256,8 @@ def main(argv: list[str] | None = None) -> None:
                         help="alphabet lessons: pronounce standalone A–Z as letter names")
     speech.add_argument("--download-models", action="store_true",
                         help="explicit one-time model download (354 MB); otherwise fully offline")
-    speech.add_argument("--list-voices", action="store_true", help="list installed English voices")
+    speech.add_argument("--list-voices", action="store_true",
+                        help="list voices: af_/am_ US English, bf_/bm_ British, hf_/hm_ Hindi")
     speech.add_argument("--force", action="store_true", help="replace existing output and sidecars")
 
     rend = sub.add_parser("render", help="render a storyboard JSON")

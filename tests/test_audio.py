@@ -73,6 +73,13 @@ class AudioTests(unittest.TestCase):
             self.assertEqual(existing.read_bytes(), b"old!")
             self.assertFalse(list(Path(root).glob("*.part")))
 
+    def test_hindi_voice_uses_hindi_phonemes(self):
+        engine = Mock()
+        engine.create.return_value = (np.full(audio.RATE, 0.2, dtype=np.float32), audio.RATE)
+        with tempfile.TemporaryDirectory() as root, patch.object(audio, "cache_dir", return_value=Path(root)):
+            audio.synthesize(audio.parse_script("नमस्ते दोस्तों।"), engine, "hm_omega", 0.95)
+        self.assertEqual(engine.create.call_args.kwargs["lang"], "hi")
+
     def test_music_ducks_under_speech(self):
         n = 4 * audio.RATE
         full = audio.music_bed(n, [])

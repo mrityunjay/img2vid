@@ -22,6 +22,9 @@ FILES = {
     "voices-v1.0.bin": (28214398, "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d"),
 }
 RATE = 24000
+# Voice-name prefix -> espeak language: American / British English, Hindi.
+LANGUAGES = {"af_": "en-us", "am_": "en-us", "bf_": "en-gb", "bm_": "en-gb",
+             "hf_": "hi", "hm_": "hi"}
 STYLES = {"neutral": 1.0, "gentle": 0.9, "bright": 1.04}
 LETTER_NAMES = dict(zip(
     "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
@@ -84,7 +87,7 @@ def model_files():
 def voices():
     _, path = model_files()
     with np.load(path, allow_pickle=False) as bank:
-        return sorted(name for name in bank.files if name.startswith(("af_", "am_", "bf_", "bm_")))
+        return sorted(name for name in bank.files if name.startswith(tuple(LANGUAGES)))
 
 
 def pause(seconds, section=""):
@@ -184,7 +187,7 @@ def synthesize(items, engine, voice, speed, spell_letters=False):
     samples = 0
     spoken_count = 0
     total = sum(item["type"] == "speech" for item in items)
-    language = "en-gb" if voice.startswith("b") else "en-us"
+    language = LANGUAGES[voice[:3]]
     clip_cache = cache_dir() / "utterances"
     clip_cache.mkdir(parents=True, exist_ok=True)
     for i, item in enumerate(items):
@@ -306,7 +309,7 @@ def generate(items, output, voice="af_heart", speed=0.9, music=False,
         raise RuntimeError("MP3 export needs ffmpeg; use .wav or install ffmpeg")
     available = voices()
     if voice not in available:
-        raise ValueError(f"unknown English voice {voice!r}; run 'img2vid speak --list-voices'")
+        raise ValueError(f"unknown voice {voice!r}; run 'img2vid speak --list-voices'")
     engine = load_engine()
     narration, segments = synthesize(items, engine, voice, speed, spell_letters)
     mixed = narration + music_bed(len(narration), segments, music_volume) if music else narration
